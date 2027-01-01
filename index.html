@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6e7a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dasbor Gempa Indonesia</title>
+<meta name="description" content="Dasbor interaktif gempa bumi M5 ke atas di Indonesia dan sekitarnya periode 2023–2025 dari katalog USGS.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="atas">
+<div class="wrap">
+  <header class="judul">
+    <div class="judul-kiri">
+      <span class="judul-tag">Dasbor Gempa Indonesia · 2023–2025</span>
+      <h1>Sepertiga gempa M5+ terjadi di sekitar Maluku</h1>
+    </div>
+    <p>540 gempa bermagnitudo 5,0 ke atas di Indonesia dan sekitarnya, Januari 2023 sampai Desember 2025, dari katalog USGS.</p>
+  </header>
+  <form class="saring" id="saring">
+    <label>Tahun<select id="f-tahun"><option value="">Semua tahun</option><option>2023</option><option>2024</option><option>2025</option></select></label>
+    <label>Provinsi terdekat<select id="f-prov"><option value="">Semua provinsi</option></select></label>
+    <label>Jenis gempa<select id="f-dalam"><option value="">Semua kedalaman</option><option value="0">Dangkal (&lt; 70 km)</option><option value="1">Menengah (70–300 km)</option><option value="2">Dalam (&gt; 300 km)</option></select></label>
+    <label class="geser"><span>Magnitudo minimum <output id="o-mag" for="f-mag">M5,0</output></span><input type="range" id="f-mag" min="5" max="7.6" step="0.1" value="5"></label>
+    <button type="button" class="tbl" id="atur-ulang">Atur ulang</button>
+  </form>
+
+  <div class="panggung">
+    <div class="panel-peta">
+      <div class="subbab">
+        <h2>Peta Sebaran Gempa</h2>
+        <p>Titik gempa menurut kedalaman &amp; magnitudo. Klik wilayah provinsi untuk memfilter, atau klik Putar di bawah peta.</p>
+      </div>
+      <div class="petak">
+        <details class="lapis" id="lapis"><summary>Layer peta</summary><div>
+          <label><input type="checkbox" id="l-0" checked><i style="background:var(--d1)"></i>Dangkal, &lt; 70 km</label>
+          <label><input type="checkbox" id="l-1" checked><i style="background:var(--d2)"></i>Menengah, 70–300 km</label>
+          <label><input type="checkbox" id="l-2" checked><i style="background:var(--d3)"></i>Dalam, &gt; 300 km</label>
+          <label><input type="checkbox" id="l-besar" checked><i style="border:2px solid #122a32"></i>Gempa besar, M ≥ 6</label>
+          <label><input type="checkbox" id="l-rapat"><i style="background:linear-gradient(90deg,#2d9fb0,#ffd15c,#e0533c)"></i>Kerapatan titik</label>
+          <label><input type="checkbox" id="l-lempeng" checked><i class="g" style="border-color:var(--lempeng)"></i>Batas lempeng</label>
+          <label><input type="checkbox" id="l-prov" checked><i class="g" style="border-color:var(--batas)"></i>Batas provinsi</label>
+          <p><i style="width:7px;height:7px"></i>M5 <i style="width:12px;height:12px"></i>M6 <i style="width:20px;height:20px"></i>M7</p>
+        </div></details>
+        <div class="peta-wrap">
+          <div id="peta" role="application" aria-label="Peta titik gempa"></div>
+          <div class="kompas" aria-label="Arah mata angin: Utara di atas" role="img">
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="24" fill="none" stroke="#c4d6dd" stroke-width="1"/>
+              <polygon points="40,17 34,40 40,36" fill="#e0533c"/>
+              <polygon points="40,17 46,40 40,36" fill="#a83422"/>
+              <polygon points="40,63 34,40 40,44" fill="#6a848e"/>
+              <polygon points="40,63 46,40 40,44" fill="#122a32"/>
+              <polygon points="63,40 40,35 44,40" fill="#6a848e"/>
+              <polygon points="63,40 40,45 44,40" fill="#122a32"/>
+              <polygon points="17,40 40,35 36,40" fill="#6a848e"/>
+              <polygon points="17,40 40,45 36,40" fill="#122a32"/>
+              <circle cx="40" cy="40" r="3" fill="#fff" stroke="#122a32" stroke-width="1.2"/>
+              <text x="40" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#e0533c" font-family="Archivo,system-ui,sans-serif">U</text>
+              <text x="40" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4b6670" font-family="Archivo,system-ui,sans-serif">S</text>
+              <text x="72" y="43.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4b6670" font-family="Archivo,system-ui,sans-serif">T</text>
+              <text x="8" y="43.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4b6670" font-family="Archivo,system-ui,sans-serif">B</text>
+            </svg>
+          </div>
+          <div class="waktu"><span id="cap-waktu">2023–2025</span><small id="cap-jumlah">Memuat data gempa…</small></div>
+        </div>
+      </div>
+      <div class="putar">
+        <button type="button" id="main"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="ikon" d="M4 2l14 8-14 8z"/></svg><span id="teks-main">Putar</span></button>
+        <label><span id="lbl-gulir">Garis waktu: semua tahun</span><input type="range" id="gulir" min="0" max="3" step="1" value="3"></label>
+        <label class="langkah">Langkah<select id="langkah"><option value="tahun">Per tahun</option><option value="bulan">Per bulan, kumulatif</option></select></label>
+      </div>
+    </div>
+    <aside class="samping">
+      <div class="kpi-box">
+        <div class="subbab kpi-head">
+          <h2>Ringkasan Angka</h2>
+          <p>Statistik sesuai filter aktif.</p>
+        </div>
+        <dl class="kpi">
+          <div><dt>Total gempa</dt><dd><span id="k-total">0</span></dd></div>
+          <div><dt>Magnitudo maksimum</dt><dd><span id="k-mag">0</span></dd></div>
+          <div><dt>Rata-rata kedalaman</dt><dd><span id="k-dalam">0</span><small>km</small></dd></div>
+        </dl>
+      </div>
+      <div class="rinci" aria-live="polite">
+        <div class="subbab rinci-head">
+          <header><h2 id="r-nama">Semua provinsi</h2><button type="button" class="tbl" id="r-tutup" hidden>Tampilkan semua</button></header>
+        </div>
+        <dl id="r-isi"></dl>
+        <p class="petunjuk" id="r-petunjuk">Klik satu bar atau satu provinsi di peta untuk melihat rinciannya di sini.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</section>
+
+<main class="wrap grafik">
+  <section class="kartu a" style="--i:1">
+    <div class="subbab"><h2>Jumlah gempa per bulan</h2><p>Klik nama tahun pada legenda untuk menyembunyikan garisnya.</p></div>
+    <div class="kanvas"><canvas id="c-garis" role="img" aria-label="Diagram garis jumlah gempa per bulan untuk tiap tahun"></canvas></div></section>
+  <section class="kartu b" style="--i:2">
+    <div class="subbab"><h2>Proporsi kedalaman</h2><p>Gempa dangkal lebih berpotensi terasa kuat di permukaan.</p></div>
+    <div class="kanvas"><canvas id="c-donat" role="img" aria-label="Diagram donat proporsi kedalaman gempa"></canvas></div></section>
+  <section class="kartu b" style="--i:3">
+    <div class="subbab bar-head"><div><h2>Jumlah per provinsi terdekat</h2><p>Klik satu bar: peta, KPI, dan grafik lain ikut menampilkan provinsi itu.</p></div>
+      <label>Kelas magnitudo<select id="kelas"><option value="">Semua kelas</option><option value="5,5.5">M5,0–5,4</option><option value="5.5,6">M5,5–5,9</option><option value="6,7">M6,0–6,9</option><option value="7,10">M7,0 ke atas</option></select></label></div>
+    <div class="gulung" tabindex="0" aria-label="Daftar bar provinsi, dapat digulir"><div class="kanvas"><canvas id="c-bar" role="img" aria-label="Diagram batang jumlah gempa per provinsi terdekat"></canvas></div></div></section>
+  <section class="kartu a" style="--i:4">
+    <div class="subbab"><h2>Magnitudo dan kedalaman</h2><p>Sumbu kedalaman mengarah ke bawah. Klik nama wilayah untuk menyembunyikan titiknya.</p></div>
+    <div class="kanvas sebar"><canvas id="c-sebar" role="img" aria-label="Diagram sebar magnitudo terhadap kedalaman per wilayah"></canvas></div></section>
+</main>
+
+<footer class="kaki"><div class="wrap catatan">
+  <div class="catatan-box">
+    <h3>Provinsi terdekat</h3>
+    <p>Dihitung dari jarak episentrum ke garis pantai atau batas provinsi. Titik yang lebih dekat ke negara lain masuk “Luar Indonesia”.</p>
+  </div>
+  <div class="catatan-box">
+    <h3>Kedalaman 10 km</h3>
+    <p>Muncul pada 121 dari 540 gempa (nilai baku USGS saat kedalaman sulit ditentukan), jadi rata-rata adalah perkiraan. Waktu memakai UTC.</p>
+  </div>
+  <div class="catatan-box">
+    <h3>Sumber data</h3>
+    <p><a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS Earthquake Catalog</a> · Batas lempeng: <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">Bird (2003), PB2002</a> · Peta: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</p>
+  </div>
+</div></footer>
+
+<script src="vendor/chart.js/chart.umd.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/leaflet/leaflet-heat.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
